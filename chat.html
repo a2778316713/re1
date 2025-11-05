@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>在线聊天室</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3B82F6',
+            secondary: '#10B981',
+            neutral: '#6B7280',
+            light: '#F3F4F6',
+            dark: '#1F2937'
+          },
+          fontFamily: {
+            inter: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+      .message-bubble-left {
+        border-radius: 18px 18px 18px 4px;
+      }
+      .message-bubble-right {
+        border-radius: 18px 18px 4px 18px;
+      }
+      .typing-indicator {
+        display: flex;
+        align-items: center;
+      }
+      .typing-indicator span {
+        height: 8px;
+        width: 8px;
+        margin: 0 1px;
+        background-color: #6B7280;
+        border-radius: 50%;
+        display: inline-block;
+        animation: typing 1.4s infinite ease-in-out both;
+      }
+      .typing-indicator span:nth-child(1) {
+        animation-delay: -0.32s;
+      }
+      .typing-indicator span:nth-child(2) {
+        animation-delay: -0.16s;
+      }
+      @keyframes typing {
+        0%, 60%, 100% {
+          transform: translateY(0);
+        }
+        30% {
+          transform: translateY(-4px);
+        }
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-100 font-inter min-h-screen flex flex-col">
+  <!-- 顶部导航栏 -->
+  <header class="bg-primary text-white shadow-lg">
+    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center">
+        <i class="fa fa-comments text-2xl mr-3"></i>
+        <h1 class="text-xl font-bold">在线聊天室</h1>
+      </div>
+      <div id="user-info" class="bg-white/20 rounded-full px-4 py-1 flex items-center">
+        <i class="fa fa-user-circle mr-2"></i>
+        <span>王佳豪</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区域 -->
+  <main class="flex-grow container mx-auto px-4 py-6 flex flex-col lg:flex-row gap-6">
+    <!-- 左侧边栏 - 个人信息 -->
+    <aside class="lg:w-64 bg-white rounded-xl shadow-md p-5 flex flex-col items-center">
+      <div class="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+        <i class="fa fa-user-circle text-4xl text-primary"></i>
+      </div>
+      <h2 class="text-xl font-bold text-dark mb-1">王佳豪</h2>
+      <div class="w-16 h-1 bg-primary rounded-full mb-4"></div>
+      <div class="w-full">
+        <div class="flex items-center mb-3">
+          <i class="fa fa-id-card text-primary w-8"></i>
+          <span class="text-neutral">学号: 20234200</span>
+        </div>
+        <div class="flex items-center">
+          <i class="fa fa-users text-primary w-8"></i>
+          <span class="text-neutral">班级: 信2305-1班</span>
+        </div>
+      </div>
+      <div class="w-full mt-6 pt-6 border-t border-gray-100">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-neutral">在线状态</span>
+          <span class="flex items-center text-secondary">
+            <span class="w-2 h-2 bg-secondary rounded-full mr-2"></span>
+            在线
+          </span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-neutral">今日消息</span>
+          <span id="message-count" class="font-semibold">0</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧聊天区域 -->
+    <section class="flex-grow bg-white rounded-xl shadow-md flex flex-col overflow-hidden">
+      <!-- 聊天室标题 -->
+      <div class="p-4 border-b border-gray-100 bg-gray-50">
+        <h2 class="text-lg font-bold text-dark">与聊天伙伴的对话</h2>
+      </div>
+
+      <!-- 消息显示区域 -->
+      <div id="chat-messages" class="flex-grow p-4 overflow-y-auto scrollbar-hide">
+        <div class="flex items-start mb-4">
+          <div class="w-8 h-8 bg-gray-200 rounded-full flex-shrink-0 mr-2"></div>
+          <div>
+            <div class="bg-light text-dark p-3 message-bubble-left inline-block max-w-[80%]">
+              <p>你好，欢迎来到聊天室！</p>
+            </div>
+            <div class="text-xs text-neutral mt-1">10:30</div>
+          </div>
+        </div>
+        
+        <div class="flex items-start justify-end mb-4">
+          <div class="text-right">
+            <div class="bg-primary text-white p-3 message-bubble-right inline-block max-w-[80%]">
+              <p>你好！很高兴认识你</p>
+            </div>
+            <div class="text-xs text-neutral mt-1">10:31</div>
+          </div>
+          <div class="w-8 h-8 bg-primary/20 rounded-full flex-shrink-0 ml-2"></div>
+        </div>
+      </div>
+
+      <!-- 消息输入区域 -->
+      <div class="p-4 border-t border-gray-100 bg-gray-50">
+        <div class="flex items-center mb-2">
+          <button id="image-upload-btn" class="text-primary mr-3 hover:text-primary/80 transition-colors">
+            <i class="fa fa-image text-xl"></i>
+          </button>
+          <input type="file" id="image-upload" accept="image/*" class="hidden">
+          <button id="emoji-btn" class="text-primary mr-3 hover:text-primary/80 transition-colors">
+            <i class="fa fa-smile-o text-xl"></i>
+          </button>
+          <span class="text-xs text-neutral">按Enter发送，Shift+Enter换行</span>
+        </div>
+        <div class="flex">
+          <textarea 
+            id="message-input" 
+            placeholder="输入消息..." 
+            class="flex-grow p-3 border border-gray-200 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none"
+            rows="2"
+          ></textarea>
+          <button 
+            id="send-btn" 
+            class="bg-primary text-white px-6 rounded-r-lg hover:bg-primary/90 transition-colors flex items-center justify-center"
+          >
+            <i class="fa fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="bg-dark text-white py-4">
+    <div class="container mx-auto px-4 text-center text-sm">
+      <p>在线聊天室 &copy; 2023</p>
+    </div>
+  </footer>
+
+  <script>
+    // 模拟聊天回复
+    const replies = [
+      "好的，明白了！",
+      "哈哈哈，很有趣！",
+      "我也是这么想的。",
+      "确实如此！",
+      "有道理！",
+      "这个想法不错。",
+      "收到，正在处理。",
+      "了解了，谢谢分享！"
+    ];
+
+    // 随机图片URL，用于模拟图片回复
+    const randomImages = [
+      "https://picsum.photos/id/237/300/200",
+      "https://picsum.photos/id/239/300/200",
+      "https://picsum.photos/id/240/300/200",
+      "https://picsum.photos/id/241/300/200"
+    ];
+
+    // DOM元素
+    const chatMessages = document.getElementById('chat-messages');
+    const messageInput = document.getElementById('message-input');
+    const sendBtn = document.getElementById('send-btn');
+    const imageUploadBtn = document.getElementById('image-upload-btn');
+    const imageUpload = document.getElementById('image-upload');
+    const emojiBtn = document.getElementById('emoji-btn');
+    const messageCountEl = document.getElementById('message-count');
+    let messageCount = 0;
+
+    // 更新消息计数
+    function updateMessageCount() {
+      messageCount++;
+      messageCountEl.textContent = messageCount;
+    }
+
+    // 获取当前时间
+    function getCurrentTime() {
+      const now = new Date();
+      const hours = now.getHours().toString().padStart(2, '0');
+      const minutes = now.getMinutes().toString().padStart(2, '0');
+      return `${hours}:${minutes}`;
+    }
+
+    // 发送文本消息
+    function sendTextMessage(text) {
+      if (!text.trim()) return;
+      
+      const time = getCurrentTime();
+      const messageHTML = `
+        <div class="flex items-start justify-end mb-4">
+          <div class="text-right">
+            <div class="bg-primary text-white p-3 message-bubble-right inline-block max-w-[80%]">
+              <p>${text}</p>
+            </div>
+            <div class="text-xs text-neutral mt-1">${time}</div>
+          </div>
+          <div class="w-8 h-8 bg-primary/20 rounded-full flex-shrink-0 ml-2"></div>
+        </div>
+      `;
+      
+      chatMessages.insertAdjacentHTML('beforeend', messageHTML);
+      messageInput.value = '';
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      
+      updateMessageCount();
+      
+      // 模拟对方回复
+      setTimeout(() => {
+        showTypingIndicator();
+        setTimeout(() => {
+          removeTypingIndicator();
+          receiveReply();
+        }, 1500);
+      }, 1000);
+    }
+
+    // 发送图片
+    function sendImageMessage(imageUrl) {
+      const time = getCurrentTime();
+      const messageHTML = `
+        <div class="flex items-start justify-end mb-4">
+          <div class="text-right">
+            <div class="bg-primary text-white p-2 message-bubble-right inline-block">
+              <img src="${imageUrl}" alt="发送的图片" class="max-w-[200px] max-h-[200px] rounded-lg object-cover cursor-pointer hover:opacity-90 transition-opacity">
+            </div>
+            <div class="text-xs text-neutral mt-1">${time}</div>
+          </div>
+          <div class="w-8 h-8 bg-primary/20 rounded-full flex-shrink-0 ml-2"></div>
+        </div>
+      `;
+      
+      chatMessages.insertAdjacentHTML('beforeend', messageHTML);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      
+      updateMessageCount();
+      
+      // 模拟对方回复
+      setTimeout(() => {
+        showTypingIndicator();
+        setTimeout(() => {
+          removeTypingIndicator();
+          // 随机决定是回复文字还是图片
+          if (Math.random() > 0.7) {
+            receiveImageReply();
+          } else {
+            receiveReply();
+          }
+        }, 1500);
+      }, 1000);
+    }
+
+    // 显示正在输入提示
+    function showTypingIndicator() {
+      const typingHTML = `
+        <div id="typing-indicator" class="flex items-start mb-4">
+          <div class="w-8 h-8 bg-gray-200 rounded-full flex-shrink-0 mr-2"></div>
+          <div class="bg-light p-3 message-bubble-left inline-block">
+            <div class="typing-indicator">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      `;
+      chatMessages.insertAdjacentHTML('beforeend', typingHTML);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // 移除正在输入提示
+    function removeTypingIndicator() {
+      const typingEl = document.getElementById('typing-indicator');
+      if (typingEl) typingEl.remove();
+    }
+
+    // 接收文字回复
+    function receiveReply() {
+      const randomReply = replies[Math.floor(Math.random() * replies.length)];
+      const time = getCurrentTime();
+      const messageHTML = `
+        <div class="flex items-start mb-4">
+          <div class="w-8 h-8 bg-gray-200 rounded-full flex-shrink-0 mr-2"></div>
+          <div>
+            <div class="bg-light text-dark p-3 message-bubble-left inline-block max-w-[80%]">
+              <p>${randomReply}</p>
+            </div>
+            <div class="text-xs text-neutral mt-1">${time}</div>
+          </div>
+        </div>
+      `;
+      
+      chatMessages.insertAdjacentHTML('beforeend', messageHTML);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      updateMessageCount();
+    }
+
+    // 接收图片回复
+    function receiveImageReply() {
+      const randomImage = randomImages[Math.floor(Math.random() * randomImages.length)];
+      const time = getCurrentTime();
+      const messageHTML = `
+        <div class="flex items-start mb-4">
+          <div class="w-8 h-8 bg-gray-200 rounded-full flex-shrink-0 mr-2"></div>
+          <div>
+            <div class="bg-light p-2 message-bubble-left inline-block">
+              <img src="${randomImage}" alt="收到的图片" class="max-w-[200px] max-h-[200px] rounded-lg object-cover cursor-pointer hover:opacity-90 transition-opacity">
+            </div>
+            <div class="text-xs text-neutral mt-1">${time}</div>
+          </div>
+        </div>
+      `;
+      
+      chatMessages.insertAdjacentHTML('beforeend', messageHTML);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      updateMessageCount();
+    }
+
+    // 事件监听
+    sendBtn.addEventListener('click', () => {
+      sendTextMessage(messageInput.value);
+    });
+
+    messageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendTextMessage(messageInput.value);
+      }
+    });
+
+    imageUploadBtn.addEventListener('click', () => {
+      imageUpload.click();
+    });
+
+    imageUpload.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          sendImageMessage(event.target.result);
+          // 重置input，允许重新选择同一文件
+          imageUpload.value = '';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    emojiBtn.addEventListener('click', () => {
+      // 简单的表情选择实现
+      const emojis = ['😀', '😂', '🥰', '😍', '😊', '👍', '🎉', '🔥'];
+      const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+      messageInput.value += randomEmoji;
+      messageInput.focus();
+    });
+
+    // 点击图片放大预览
+    chatMessages.addEventListener('click', (e) => {
+      if (e.target.tagName === 'IMG') {
+        if (e.target.classList.contains('max-w-[200px]')) {
+          e.target.classList.remove('max-w-[200px]', 'max-h-[200px]');
+          e.target.classList.add('max-w-[400px]', 'max-h-[400px]');
+        } else {
+          e.target.classList.remove('max-w-[400px]', 'max-h-[400px]');
+          e.target.classList.add('max-w-[200px]', 'max-h-[200px]');
+        }
+      }
+    });
+
+    // 页面加载时滚动到底部
+    window.addEventListener('load', () => {
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    });
+  </script>
+</body>
+</html>

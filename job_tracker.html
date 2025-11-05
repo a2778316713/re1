@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IT岗位求职记录系统</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4F46E5',
+            secondary: '#7C3AED',
+            success: '#10B981',
+            warning: '#F59E0B',
+            danger: '#EF4444',
+            info: '#3B82F6',
+            dark: '#1F2937',
+            light: '#F3F4F6'
+          },
+          fontFamily: {
+            inter: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .shadow-custom {
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      }
+      .transition-custom {
+        transition: all 0.3s ease;
+      }
+      .card-hover {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+      }
+      .btn-primary {
+        @apply bg-primary hover:bg-primary/90 text-white font-medium py-2 px-4 rounded-lg transition-custom;
+      }
+      .btn-secondary {
+        @apply bg-white hover:bg-gray-50 text-primary border border-primary font-medium py-2 px-4 rounded-lg transition-custom;
+      }
+      .btn-danger {
+        @apply bg-danger hover:bg-danger/90 text-white font-medium py-2 px-4 rounded-lg transition-custom;
+      }
+      .input-field {
+        @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-custom;
+      }
+      .select-field {
+        @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-custom;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 font-inter min-h-screen">
+  <!-- 顶部导航栏 -->
+  <header class="bg-gradient-to-r from-primary to-secondary text-white shadow-lg">
+    <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center">
+      <div class="flex items-center mb-4 md:mb-0">
+        <i class="fa fa-briefcase text-2xl mr-3"></i>
+        <h1 class="text-xl md:text-2xl font-bold">IT岗位求职记录系统</h1>
+      </div>
+      <div class="flex flex-col items-center md:items-end">
+        <div class="text-lg font-medium">王佳豪</div>
+        <div class="text-sm opacity-90">信2305-1班 | 学号: 20234200</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区域 -->
+  <main class="container mx-auto px-4 py-6">
+    <!-- 功能选项卡 -->
+    <div class="mb-8 bg-white rounded-xl shadow-custom p-4">
+      <div class="flex overflow-x-auto pb-2 gap-2 md:gap-4 hide-scrollbar">
+        <button id="tab-add" class="flex-shrink-0 px-6 py-3 bg-primary text-white rounded-lg font-medium transition-custom">
+          <i class="fa fa-plus-circle mr-2"></i>添加岗位
+        </button>
+        <button id="tab-list" class="flex-shrink-0 px-6 py-3 bg-gray-100 text-gray-700 rounded-lg font-medium transition-custom">
+          <i class="fa fa-list mr-2"></i>岗位列表
+        </button>
+        <button id="tab-stats" class="flex-shrink-0 px-6 py-3 bg-gray-100 text-gray-700 rounded-lg font-medium transition-custom">
+          <i class="fa fa-bar-chart mr-2"></i>统计分析
+        </button>
+      </div>
+    </div>
+
+    <!-- 添加岗位表单 -->
+    <div id="panel-add" class="bg-white rounded-xl shadow-custom p-6 mb-6">
+      <h2 class="text-xl font-bold mb-6 text-dark flex items-center">
+        <i class="fa fa-plus-circle mr-2 text-primary"></i>添加IT岗位
+      </h2>
+      <form id="job-form" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-gray-700 font-medium mb-2" for="company-name">企业名称 <span class="text-danger">*</span></label>
+            <input type="text" id="company-name" class="input-field" placeholder="请输入企业名称" required>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-2" for="job-title">岗位名称 <span class="text-danger">*</span></label>
+            <input type="text" id="job-title" class="input-field" placeholder="请输入岗位名称" required>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-2" for="salary">薪资范围 <span class="text-danger">*</span></label>
+            <input type="text" id="salary" class="input-field" placeholder="例如：15k-25k" required>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-2" for="location">工作地点</label>
+            <input type="text" id="location" class="input-field" placeholder="请输入工作地点">
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-2" for="job-type">工作类型</label>
+            <select id="job-type" class="select-field">
+              <option value="全职">全职</option>
+              <option value="兼职">兼职</option>
+              <option value="实习">实习</option>
+              <option value="远程">远程</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-2" for="experience">工作经验</label>
+            <select id="experience" class="select-field">
+              <option value="应届毕业生">应届毕业生</option>
+              <option value="1年以下">1年以下</option>
+              <option value="1-3年">1-3年</option>
+              <option value="3-5年">3-5年</option>
+              <option value="5-10年">5-10年</option>
+              <option value="10年以上">10年以上</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-gray-700 font-medium mb-2" for="job-requirements">岗位要求 <span class="text-danger">*</span></label>
+          <textarea id="job-requirements" rows="4" class="input-field" placeholder="请输入岗位具体要求" required></textarea>
+        </div>
+        <div>
+          <label class="block text-gray-700 font-medium mb-2" for="job-description">岗位职责</label>
+          <textarea id="job-description" rows="4" class="input-field" placeholder="请输入岗位职责"></textarea>
+        </div>
+        <div>
+          <label class="block text-gray-700 font-medium mb-2" for="application-status">申请状态</label>
+          <select id="application-status" class="select-field">
+            <option value="待申请">待申请</option>
+            <option value="已申请">已申请</option>
+            <option value="待面试">待面试</option>
+            <option value="面试中">面试中</option>
+            <option value="已录用">已录用</option>
+            <option value="已拒绝">已拒绝</option>
+          </select>
+        </div>
+        <div class="pt-4 flex justify-end gap-4">
+          <button type="button" id="cancel-add" class="btn-secondary">
+            <i class="fa fa-times mr-2"></i>取消
+          </button>
+          <button type="submit" class="btn-primary">
+            <i class="fa fa-save mr-2"></i>保存岗位
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 岗位列表 -->
+    <div id="panel-list" class="hidden">
+      <!-- 搜索筛选区域 -->
+      <div class="bg-white rounded-xl shadow-custom p-6 mb-6">
+        <h2 class="text-xl font-bold mb-6 text-dark flex items-center">
+          <i class="fa fa-filter mr-2 text-primary"></i>搜索筛选
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <input type="text" id="search-keyword" class="input-field" placeholder="搜索企业或岗位名称">
+          </div>
+          <div>
+            <select id="filter-status" class="select-field">
+              <option value="">所有状态</option>
+              <option value="待申请">待申请</option>
+              <option value="已申请">已申请</option>
+              <option value="待面试">待面试</option>
+              <option value="面试中">面试中</option>
+              <option value="已录用">已录用</option>
+              <option value="已拒绝">已拒绝</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-search" class="btn-primary flex-1">
+              <i class="fa fa-search mr-2"></i>搜索
+            </button>
+            <button id="btn-reset" class="btn-secondary">
+              <i class="fa fa-refresh mr-2"></i>重置
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 岗位列表展示 -->
+      <div class="bg-white rounded-xl shadow-custom p-6">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-xl font-bold text-dark flex items-center">
+            <i class="fa fa-list mr-2 text-primary"></i>岗位列表
+          </h2>
+          <div class="text-gray-500 text-sm">
+            共 <span id="total-count" class="font-bold text-primary">0</span> 个岗位
+          </div>
+        </div>
+        <div id="job-list" class="space-y-4">
+          <!-- 岗位卡片将通过JavaScript动态生成 -->
+          <div class="text-center py-12 text-gray-500" id="empty-state">
+            <i class="fa fa-folder-open-o text-5xl mb-4"></i>
+            <p>暂无岗位记录</p>
+            <button id="add-first-job" class="mt-4 btn-primary inline-flex items-center">
+              <i class="fa fa-plus mr-2"></i>添加第一个岗位
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 统计分析 -->
+    <div id="panel-stats" class="hidden bg-white rounded-xl shadow-custom p-6">
+      <h2 class="text-xl font-bold mb-6 text-dark flex items-center">
+        <i class="fa fa-bar-chart mr-2 text-primary"></i>求职统计分析
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-blue-50 rounded-xl p-4 text-center">
+          <div class="text-3xl font-bold text-primary mb-2" id="stat-total">0</div>
+          <div class="text-gray-600">总岗位数</div>
+        </div>
+        <div class="bg-green-50 rounded-xl p-4 text-center">
+          <div class="text-3xl font-bold text-success mb-2" id="stat-applied">0</div>
+          <div class="text-gray-600">已申请</div>
+        </div>
+        <div class="bg-yellow-50 rounded-xl p-4 text-center">
+          <div class="text-3xl font-bold text-warning mb-2" id="stat-interview">0</div>
+          <div class="text-gray-600">面试中</div>
+        </div>
+        <div class="bg-purple-50 rounded-xl p-4 text-center">
+          <div class="text-3xl font-bold text-secondary mb-2" id="stat-offered">0</div>
+          <div class="text-gray-600">已录用</div>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-gray-50 rounded-xl p-4">
+          <h3 class="font-bold text-gray-700 mb-4">申请状态分布</h3>
+          <div id="status-chart" class="h-64"></div>
+        </div>
+        <div class="bg-gray-50 rounded-xl p-4">
+          <h3 class="font-bold text-gray-700 mb-4">薪资范围统计</h3>
+          <div id="salary-chart" class="h-64"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 修改岗位模态框 -->
+  <div id="edit-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+      <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+        <h3 class="text-xl font-bold text-dark">修改岗位信息</h3>
+        <button id="close-modal" class="text-gray-500 hover:text-gray-700">
+          <i class="fa fa-times text-xl"></i>
+        </button>
+      </div>
+      <div class="p-6">
+        <form id="edit-form" class="space-y-6">
+          <input type="hidden" id="edit-id">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-gray-700 font-medium mb-2" for="edit-company-name">企业名称 <span class="text-danger">*</span></label>
+              <input type="text" id="edit-company-name" class="input-field" required>
+            </div>
+            <div>
+              <label class="block text-gray-700 font-medium mb-2" for="edit-job-title">岗位名称 <span class="text-danger">*</span></label>
+              <input type="text" id="edit-job-title" class="input-field" required>
+            </div>
+            <div>
+              <label class="block text-gray-700 font-medium mb-2" for="edit-salary">薪资范围 <span class="text-danger">*</span></label>
+              <input type="text" id="edit-salary" class="input-field" required>
+            </div>
+            <div>
+              <label class="block text-gray-700 font-medium mb-2" for="edit-location">工作地点</label>
+              <input type="text" id="edit-location" class="input-field">
+            </div>
+            <div>
+              <label class="block text-gray-700 font-medium mb-2" for="edit-job-type">工作类型</label>
+              <select id="edit-job-type" class="select-field">
+                <option value="全职">全职</option>
+                <option value="兼职">兼职</option>
+                <option value="实习">实习</option>
+                <option value="远程">远程</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-gray-700 font-medium mb-2" for="edit-experience">工作经验</label>
+              <select id="edit-experience" class="select-field">
+                <option value="应届毕业生">应届毕业生</option>
+                <option value="1年以下">1年以下</option>
+                <option value="1-3年">1-3年</option>
+                <option value="3-5年">3-5年</option>
+                <option value="5-10年">5-10年</option>
+                <option value="10年以上">10年以上</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-2" for="edit-job-requirements">岗位要求 <span class="text-danger">*</span></label>
+            <textarea id="edit-job-requirements" rows="4" class="input-field" required></textarea>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-2" for="edit-job-description">岗位职责</label>
+            <textarea id="edit-job-description" rows="4" class="input-field"></textarea>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-2" for="edit-application-status">申请状态</label>
+            <select id="edit-application-status" class="select-field">
+              <option value="待申请">待申请</option>
+              <option value="已申请">已申请</option>
+              <option value="待面试">待面试</option>
+              <option value="面试中">面试中</option>
+              <option value="已录用">已录用</option>
+              <option value="已拒绝">已拒绝</option>
+            </select>
+          </div>
+          <div class="pt-4 flex justify-end gap-4">
+            <button type="button" id="cancel-edit" class="btn-secondary">
+              <i class="fa fa-times mr-2"></i>取消
+            </button>
+            <button type="submit" class="btn-primary">
+              <i class="fa fa-save mr-2"></i>更新岗位
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 删除确认模态框 -->
+  <div id="delete-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md">
+      <div class="p-6">
+        <div class="text-center mb-4">
+          <div class="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-4">
+            <i class="fa fa-exclamation-triangle text-2xl text-danger"></i>
+          </div>
+          <h3 class="text-xl font-bold text-dark mb-2">确认删除</h3>
+          <p class="text-gray-600">您确定要删除这个岗位记录吗？此操作无法撤销。</p>
+        </div>
+        <div class="flex justify-center gap-4 pt-4">
+          <button id="cancel-delete" class="btn-secondary">
+            <i class="fa fa-times mr-2"></i>取消
+          </button>
+          <button id="confirm-delete" class="btn-danger">
+            <i class="fa fa-trash mr-2"></i>删除
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示消息 -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-dark text-white px-6 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center">
+    <i id="toast-icon" class="fa fa-check-circle mr-2"></i>
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="bg-dark text-white py-4 mt-10">
+    <div class="container mx-auto px-4 text-center text-sm">
+      <p>IT岗位求职记录系统 &copy; 2023 王佳豪 - 信2305-1班</p>
+    </div>
+  </footer>
+
+  <script>
+    // 存储当前选中的岗位ID，用于编辑和删除
+    let currentJobId = null;
+    
+    // DOM元素
+    const tabAdd = document.getElementById('tab-add');
+    const tabList = document.getElementById('tab-list');
+    const tabStats = document.getElementById('tab-stats');
+    const panelAdd = document.getElementById('panel-add');
+    const panelList = document.getElementById('panel-list');
+    const panelStats = document.getElementById('panel-stats');
+    const jobForm = document.getElementById('job-form');
+    const editForm = document.getElementById('edit-form');
+    const editModal = document.getElementById('edit-modal');
+    const deleteModal = document.getElementById('delete-modal');
+    const jobList = document.getElementById('job-list');
+    const emptyState = document.getElementById('empty-state');
+    const totalCount = document.getElementById('total-count');
+    const toast = document.getElementById('toast');
+    const toastIcon = document.getElementById('toast-icon');
+    const toastMessage = document.getElementById('toast-message');
+    const searchKeyword = document.getElementById('search-keyword');
+    const filterStatus = document.getElementById('filter-status');
+    
+    // 页面加载时初始化数据
+    document.addEventListener('DOMContentLoaded', () => {
+      // 如果localStorage中没有数据，则添加一些示例数据
+      if (!localStorage.getItem('jobs')) {
+        const sampleJobs = [
+          {
+            id: '1',
+            companyName: '腾讯科技',
+            jobTitle: '前端开发工程师',
+            salary: '25k-35k',
+            location: '深圳',
+            jobType: '全职',
+            experience: '1-3年',
+            jobRequirements: '1. 熟悉HTML、CSS、JavaScript等前端技术\n2. 掌握至少一种前端框架如React、Vue等\n3. 了解前端工程化和性能优化',
+            jobDescription: '负责公司产品的Web前端开发，优化用户体验',
+            applicationStatus: '已申请',
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: '2',
+            companyName: '阿里巴巴',
+            jobTitle: 'Java后端开发',
+            salary: '30k-40k',
+            location: '杭州',
+            jobType: '全职',
+            experience: '3-5年',
+            jobRequirements: '1. 精通Java语言，熟悉Spring Boot等框架\n2. 了解分布式系统设计\n3. 有大数据处理经验优先',
+            jobDescription: '负责电商平台后端系统开发和维护',
+            applicationStatus: '待面试',
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: '3',
+            companyName: '字节跳动',
+            jobTitle: '产品经理',
+            salary: '20k-30k',
+            location: '北京',
+            jobType: '全职',
+            experience: '1-3年',
+            jobRequirements: '1. 有互联网产品相关经验\n2. 具备良好的沟通能力和项目管理能力\n3. 了解用户体验设计原则',
+            jobDescription: '负责短视频产品的规划和迭代',
+            applicationStatus: '面试中',
+            createdAt: new Date().toISOString()
+          }
+        ];
+        localStorage.setItem('jobs', JSON.stringify(sampleJobs));
+      }
+      
+      // 初始化界面
+      showToast('success', '系统已初始化');
+      renderJobList();
+      updateStatistics();
+    });
+    
+    // 选项卡切换功能
+    tabAdd.addEventListener('click', () => {
+      switchTab('add');
+    });
+    
+    tabList.addEventListener('click', () => {
+      switchTab('list');
+      renderJobList();
+    });
+    
+    tabStats.addEventListener('click', () => {
+      switchTab('stats');
+      updateStatistics();
+    });
+    
+    function switchTab(tabName) {
+      // 重置所有选项卡和面板
+      [tabAdd, tabList, tabStats].forEach(tab => {
+        tab.classList.remove('bg-primary', 'text-white');
+        tab.classList.add('bg-gray-100', 'text-gray-700');
+      });
+      
+      [panelAdd, panelList, panelStats].forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      
+      // 激活选中的选项卡和面板
+      if (tabName === 'add') {
+        tabAdd.classList.remove('bg-gray-100', 'text-gray-700');
+        tabAdd.classList.add('bg-primary', 'text-white');
+        panelAdd.classList.remove('hidden');
+      } else if (tabName === 'list') {
+        tabList.classList.remove('bg-gray-100', 'text-gray-700');
+        tabList.classList.add('bg-primary', 'text-white');
+        panelList.classList.remove('hidden');
+      } else if (tabName === 'stats') {
+        tabStats.classList.remove('bg-gray-100', 'text-gray-700');
+        tabStats.classList.add('bg-primary', 'text-white');
+        panelStats.classList.remove('hidden');
+      }
+    }
+    
+    // 添加岗位表单提交
+    jobForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const newJob = {
+        id: Date.now().toString(),
+        companyName: document.getElementById('company-name').value,
+        jobTitle: document.getElementById('job-title').value,
+        salary: document.getElementById('salary').value,
+        location: document.getElementById('location').value,
+        jobType: document.getElementById('job-type').value,
+        experience: document.getElementById('experience').value,
+        jobRequirements: document.getElementById('job-requirements').value,
+        jobDescription: document.getElementById('job-description').value,
+        applicationStatus: document.getElementById('application-status').value,
+        createdAt: new Date().toISOString()
+      };
+      
+      // 获取现有岗位数据
+      const jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+      jobs.push(newJob);
+      
+      // 保存到localStorage
+      localStorage.setItem('jobs', JSON.stringify(jobs));
+      
+      // 重置表单
+      jobForm.reset();
+      
+      // 显示成功提示
+      showToast('success', '岗位添加成功！');
+      
+      // 刷新列表和统计
+      renderJobList();
+      updateStatistics();
+    });
+    
+    // 取消添加
+    document.getElementById('cancel-add').addEventListener('click', () => {
+      jobForm.reset();
+    });
+    
+    // 添加第一个岗位按钮
+    document.getElementById('add-first-job').addEventListener('click', () => {
+      switchTab('add');
+    });
+    
+    // 渲染岗位列表
+    function renderJobList() {
+      const jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+      const keyword = searchKeyword.value.toLowerCase();
+      const statusFilter = filterStatus.value;
+      
+      // 过滤岗位
+      const filteredJobs = jobs.filter(job => {
+        const matchesKeyword = !keyword || 
+          job.companyName.toLowerCase().includes(keyword) || 
+          job.jobTitle.toLowerCase().includes(keyword);
+        const matchesStatus = !statusFilter || job.applicationStatus === statusFilter;
+        return matchesKeyword && matchesStatus;
+      });
+      
+      // 更新总数显示
+      totalCount.textContent = filteredJobs.length;
+      
+      // 清空现有列表
+      jobList.innerHTML = '';
+      
+      // 检查是否有数据
+      if (filteredJobs.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      } else {
+        emptyState.classList.add('hidden');
+      }
+      
+      // 生成岗位卡片
+      filteredJobs.forEach(job => {
+        const card = document.createElement('div');
+        card.className = 'border border-gray-200 rounded-xl p-4 card-hover';
+        
+        // 状态标签样式
+        let statusClass = '';
+        let statusText = job.applicationStatus;
+        
+        switch(job.applicationStatus) {
+          case '待申请':
+            statusClass = 'bg-gray-100 text-gray-700';
+            break;
+          case '已申请':
+            statusClass = 'bg-blue-100 text-blue-700';
+            break;
+          case '待面试':
+            statusClass = 'bg-purple-100 text-purple-700';
+            break;
+          case '面试中':
+            statusClass = 'bg-yellow-100 text-yellow-700';
+            break;
+          case '已录用':
+            statusClass = 'bg-green-100 text-green-700';
+            break;
+          case '已拒绝':
+            statusClass = 'bg-red-100 text-red-700';
+            break;
+        }
+        
+        card.innerHTML = `
+          <div class="flex justify-between items-start mb-3">
+            <div>
+              <h3 class="text-lg font-bold text-dark">${job.companyName}</h3>
+              <p class="text-primary font-medium">${job.jobTitle}</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-medium ${statusClass}">${statusText}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3 text-sm">
+            <div class="flex items-center text-gray-600">
+              <i class="fa fa-money text-gray-400 mr-2"></i>
+              ${job.salary}
+            </div>
+            <div class="flex items-center text-gray-600">
+              <i class="fa fa-map-marker text-gray-400 mr-2"></i>
+              ${job.location || '-'}
+            </div>
+            <div class="flex items-center text-gray-600">
+              <i class="fa fa-briefcase text-gray-400 mr-2"></i>
+              ${job.experience}
+            </div>
+          </div>
+          <div class="mb-4">
+            <h4 class="text-sm font-semibold text-gray-700 mb-1">岗位要求:</h4>
+            <p class="text-sm text-gray-600 line-clamp-2">${job.jobRequirements}</p>
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-gray-100">
+            <button data-id="${job.id}" class="edit-btn px-3 py-1 text-xs border border-primary text-primary rounded-lg hover:bg-primary/5 transition-custom">
+              <i class="fa fa-edit mr-1"></i>编辑
+            </button>
+            <button data-id="${job.id}" class="delete-btn px-3 py-1 text-xs border border-danger text-danger rounded-lg hover:bg-danger/5 transition-custom">
+              <i class="fa fa-trash mr-1"></i>删除
+            </button>
+          </div>
+        `;
+        
+        jobList.appendChild(card);
+      });
+      
+      // 添加编辑按钮事件监听
+      document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          openEditModal(e.target.closest('.edit-btn').dataset.id);
+        });
+      });
+      
+      // 添加删除按钮事件监听
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          openDeleteModal(e.target.closest('.delete-btn').dataset.id);
+        });
+      });
+    }
+    
+    // 打开编辑模态框
+    function openEditModal(jobId) {
+      const jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+      const job = jobs.find(j => j.id === jobId);
+      
+      if (job) {
+        currentJobId = jobId;
+        
+        document.getElementById('edit-id').value = job.id;
+        document.getElementById('edit-company-name').value = job.companyName;
+        document.getElementById('edit-job-title').value = job.jobTitle;
+        document.getElementById('edit-salary').value = job.salary;
+        document.getElementById('edit-location').value = job.location;
+        document.getElementById('edit-job-type').value = job.jobType;
+        document.getElementById('edit-experience').value = job.experience;
+        document.getElementById('edit-job-requirements').value = job.jobRequirements;
+        document.getElementById('edit-job-description').value = job.jobDescription;
+        document.getElementById('edit-application-status').value = job.applicationStatus;
+        
+        editModal.classList.remove('hidden');
+      }
+    }
+    
+    // 关闭编辑模态框
+    document.getElementById('close-modal').addEventListener('click', () => {
+      editModal.classList.add('hidden');
+    });
+    
+    document.getElementById('cancel-edit').addEventListener('click', () => {
+      editModal.classList.add('hidden');
+    });
+    
+    // 编辑表单提交
+    editForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      if (!currentJobId) return;
+      
+      const jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+      const jobIndex = jobs.findIndex(j => j.id === currentJobId);
+      
+      if (jobIndex !== -1) {
+        jobs[jobIndex] = {
+          ...jobs[jobIndex],
+          companyName: document.getElementById('edit-company-name').value,
+          jobTitle: document.getElementById('edit-job-title').value,
+          salary: document.getElementById('edit-salary').value,
+          location: document.getElementById('edit-location').value,
+          jobType: document.getElementById('edit-job-type').value,
+          experience: document.getElementById('edit-experience').value,
+          jobRequirements: document.getElementById('edit-job-requirements').value,
+          jobDescription: document.getElementById('edit-job-description').value,
+          applicationStatus: document.getElementById('edit-application-status').value
+        };
+        
+        localStorage.setItem('jobs', JSON.stringify(jobs));
+        editModal.classList.add('hidden');
+        
+        showToast('success', '岗位更新成功！');
+        renderJobList();
+        updateStatistics();
+      }
+    });
+    
+    // 打开删除模态框
+    function openDeleteModal(jobId) {
+      currentJobId = jobId;
+      deleteModal.classList.remove('hidden');
+    }
+    
+    // 关闭删除模态框
+    document.getElementById('cancel-delete').addEventListener('click', () => {
+      deleteModal.classList.add('hidden');
+    });
+    
+    // 确认删除
+    document.getElementById('confirm-delete').addEventListener('click', () => {
+      if (!currentJobId) return;
+      
+      let jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+      jobs = jobs.filter(job => job.id !== currentJobId);
+      
+      localStorage.setItem('jobs', JSON.stringify(jobs));
+      deleteModal.classList.add('hidden');
+      
+      showToast('success', '岗位删除成功！');
+      renderJobList();
+      updateStatistics();
+    });
+    
+    // 搜索功能
+    document.getElementById('btn-search').addEventListener('click', () => {
+      renderJobList();
+    });
+    
+    // 重置筛选
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      searchKeyword.value = '';
+      filterStatus.value = '';
+      renderJobList();
+    });
+    
+    // 按回车键搜索
+    searchKeyword.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        renderJobList();
+      }
+    });
+    
+    // 筛选变更时自动搜索
+    filterStatus.addEventListener('change', () => {
+      renderJobList();
+    });
+    
+    // 更新统计信息
+    function updateStatistics() {
+      const jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+      
+      // 基本统计
+      document.getElementById('stat-total').textContent = jobs.length;
+      document.getElementById('stat-applied').textContent = jobs.filter(j => j.applicationStatus === '已申请').length;
+      document.getElementById('stat-interview').textContent = jobs.filter(j => ['待面试', '面试中'].includes(j.applicationStatus)).length;
+      document.getElementById('stat-offered').textContent = jobs.filter(j => j.applicationStatus === '已录用').length;
+      
+      // 绘制简单的状态分布图表
+      drawStatusChart();
+      
+      // 绘制薪资范围图表
+      drawSalaryChart();
+    }
+    
+    // 绘制状态分布图表（使用简单的条形图模拟）
+    function drawStatusChart() {
+      const jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+      const statusCounts = {};
+      const statusOrder = ['待申请', '已申请', '待面试', '面试中', '已录用', '已拒绝'];
+      const colors = ['#6B7280', '#3B82F6', '#8B5CF6', '#F59E0B', '#10B981', '#EF4444'];
+      
+      // 统计各状态数量
+      statusOrder.forEach(status => {
+        statusCounts[status] = jobs.filter(j => j.applicationStatus === status).length;
+      });
+      
+      const chartEl = document.getElementById('status-chart');
+      chartEl.innerHTML = '';
+      
+      // 创建简单条形图
+      statusOrder.forEach((status, index) => {
+        const count = statusCounts[status];
+        const percentage = jobs.length > 0 ? (count / jobs.length) * 100 : 0;
+        
+        const barContainer = document.createElement('div');
+        barContainer.className = 'flex items-center mb-2';
+        
+        barContainer.innerHTML = `
+          <div class="w-24 text-sm text-gray-600">${status}</div>
+          <div class="flex-grow h-6 bg-gray-100 rounded-full overflow-hidden mx-2">
+            <div class="h-full rounded-full" style="width: ${percentage}%; background-color: ${colors[index]}"></div>
+          </div>
+          <div class="w-8 text-sm font-medium text-gray-700">${count}</div>
+        `;
+        
+        chartEl.appendChild(barContainer);
+      });
+    }
+    
+    // 绘制薪资范围图表（使用简单的条形图模拟）
+    function drawSalaryChart() {
+      const jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+      const salaryRanges = {
+        '10k以下': 0,
+        '10k-20k': 0,
+        '20k-30k': 0,
+        '30k-40k': 0,
+        '40k以上': 0
+      };
+      
+      // 统计薪资范围
+      jobs.forEach(job => {
+        const salaryText = job.salary;
+        // 尝试从薪资文本中提取最低薪资数字
+        const match = salaryText.match(/(\d+)k/);
+        if (match) {
+          const salary = parseInt(match[1]);
+          
+          if (salary < 10) {
+            salaryRanges['10k以下']++;
+          } else if (salary < 20) {
+            salaryRanges['10k-20k']++;
+          } else if (salary < 30) {
+            salaryRanges['20k-30k']++;
+          } else if (salary < 40) {
+            salaryRanges['30k-40k']++;
+          } else {
+            salaryRanges['40k以上']++;
+          }
+        }
+      });
+      
+      const chartEl = document.getElementById('salary-chart');
+      chartEl.innerHTML = '';
+      
+      // 创建简单条形图
+      const rangeOrder = ['10k以下', '10k-20k', '20k-30k', '30k-40k', '40k以上'];
+      const colors = ['#9CA3AF', '#60A5FA', '#3B82F6', '#2563EB', '#1D4ED8'];
+      
+      rangeOrder.forEach((range, index) => {
+        const count = salaryRanges[range];
+        const percentage = jobs.length > 0 ? (count / jobs.length) * 100 : 0;
+        
+        const barContainer = document.createElement('div');
+        barContainer.className = 'flex items-center mb-2';
+        
+        barContainer.innerHTML = `
+          <div class="w-24 text-sm text-gray-600">${range}</div>
+          <div class="flex-grow h-6 bg-gray-100 rounded-full overflow-hidden mx-2">
+            <div class="h-full rounded-full" style="width: ${percentage}%; background-color: ${colors[index]}"></div>
+          </div>
+          <div class="w-8 text-sm font-medium text-gray-700">${count}</div>
+        `;
+        
+        chartEl.appendChild(barContainer);
+      });
+    }
+    
+    // 显示提示消息
+    function showToast(type, message) {
+      toastMessage.textContent = message;
+      
+      if (type === 'success') {
+        toastIcon.className = 'fa fa-check-circle mr-2 text-success';
+        toast.classList.remove('bg-danger');
+        toast.classList.add('bg-dark');
+      } else if (type === 'error') {
+        toastIcon.className = 'fa fa-exclamation-circle mr-2 text-danger';
+        toast.classList.remove('bg-dark');
+        toast.classList.add('bg-danger');
+      }
+      
+      // 显示提示
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      
+      // 3秒后自动隐藏
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+    
+    // 点击模态框外部关闭
+    window.addEventListener('click', (e) => {
+      if (e.target === editModal) {
+        editModal.classList.add('hidden');
+      }
+      if (e.target === deleteModal) {
+        deleteModal.classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flash动画播放器</title>
+    <!-- 引入Tailwind CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 引入Ruffle Flash模拟器 - 使用官方推荐的CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle@latest/dist/ruffle.js"></script>
+    <style>
+        /* 全局样式 */
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background-color: #f0f2f5;
+        }
+        
+        /* 自定义动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        .btn-flash {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-flash:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-flash:active {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+        }
+        
+        .flash-container {
+            transition: all 0.5s ease;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .flash-info {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #3b82f6;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .btn-flash {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- 顶部导航 -->
+    <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <i class="fa fa-play-circle text-3xl"></i>
+                    <h1 class="text-2xl md:text-3xl font-bold">Flash动画播放器</h1>
+                </div>
+                <div class="hidden md:flex items-center gap-2 text-sm">
+                    <i class="fa fa-info-circle"></i>
+                    <span>点击按钮播放对应的Flash动画</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="container mx-auto px-4 py-12">
+        <!-- 介绍信息 -->
+        <div class="max-w-3xl mx-auto mb-12 flash-info animate-fadeIn">
+            <div class="flex items-start gap-3">
+                <i class="fa fa-lightbulb-o text-yellow-500 text-xl mt-1"></i>
+                <div>
+                    <h2 class="text-lg font-semibold text-gray-800 mb-2">关于Flash动画</h2>
+                    <p class="text-gray-600 mb-3">由于现代浏览器对Flash支持有限，您可能需要安装Flash Player插件才能正常播放。以下是可用的Flash动画选项：</p>
+                    <div class="flex flex-wrap gap-2 mt-4">
+                        <span class="inline-block bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full">
+                            <i class="fa fa-cog mr-1"></i> 齿轮动画
+                        </span>
+                        <span class="inline-block bg-red-100 text-red-800 text-xs px-3 py-1 rounded-full">
+                            <i class="fa fa-flag mr-1"></i> 红旗动画
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 按钮区域 -->
+        <div class="max-w-3xl mx-auto mb-8 flex flex-col sm:flex-row gap-4 justify-center">
+            <button id="play-gear" class="btn-flash bg-blue-600 hover:bg-blue-700 text-white font-medium py-4 px-8 rounded-lg flex items-center gap-3 text-lg">
+                <i class="fa fa-cog text-2xl"></i>
+                <span>播放齿轮动画</span>
+            </button>
+            <button id="play-flag" class="btn-flash bg-red-600 hover:bg-red-700 text-white font-medium py-4 px-8 rounded-lg flex items-center gap-3 text-lg">
+                <i class="fa fa-flag text-2xl"></i>
+                <span>播放红旗动画</span>
+            </button>
+        </div>
+        
+        <!-- 动画播放区域 -->
+        <div id="flash-container" class="max-w-3xl mx-auto bg-white p-6 flash-container hidden animate-fadeIn">
+            <div class="flex justify-between items-center mb-4">
+                <h2 id="flash-title" class="text-xl font-bold text-gray-800">动画播放</h2>
+                <button id="close-flash" class="text-gray-500 hover:text-gray-700 transition-colors">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            <div id="flash-content" class="flex justify-center items-center bg-gray-100 rounded-lg min-h-[400px] p-4">
+                <!-- Flash内容将在这里动态加载 -->
+                <div class="text-center">
+                    <i class="fa fa-spinner fa-spin text-4xl text-blue-500 mb-3"></i>
+                    <p class="text-gray-500">正在加载动画...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="container mx-auto px-4 text-center text-sm">
+            <p>© 2023 Flash动画播放器 | 仅用于展示目的</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 获取DOM元素
+        const playGearBtn = document.getElementById('play-gear');
+        const playFlagBtn = document.getElementById('play-flag');
+        const flashContainer = document.getElementById('flash-container');
+        const flashTitle = document.getElementById('flash-title');
+        const flashContent = document.getElementById('flash-content');
+        const closeFlashBtn = document.getElementById('close-flash');
+        
+        // 播放齿轮动画
+        playGearBtn.addEventListener('click', () => {
+            playFlashAnimation('齿轮动画', './swf/齿轮.swf');
+        });
+        
+        // 播放红旗动画
+        playFlagBtn.addEventListener('click', () => {
+            playFlashAnimation('红旗动画', './swf/红旗.swf');
+        });
+        
+        // 关闭动画
+        closeFlashBtn.addEventListener('click', () => {
+            flashContainer.classList.add('hidden');
+        });
+        
+        // 播放Flash动画函数
+        function playFlashAnimation(title, swfPath) {
+            // 更新标题
+            flashTitle.textContent = title;
+            
+            // 清空内容并显示加载状态
+            flashContent.innerHTML = `
+                <div class="text-center">
+                    <i class="fa fa-spinner fa-spin text-4xl text-blue-500 mb-3"></i>
+                    <p class="text-gray-500">正在加载${title}...</p>
+                </div>
+            `;
+            
+            // 显示容器
+            flashContainer.classList.remove('hidden');
+            
+            // 滚动到动画区域
+            flashContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            
+            // 设置一个短暂的延迟，然后加载SWF文件
+            setTimeout(() => {
+                loadSWF(swfPath);
+            }, 500);
+        }
+        
+        // 加载SWF文件的函数（使用Ruffle Flash模拟器 - 官方推荐方式）
+        function loadSWF(swfPath) {
+            // 使用更简单的方式实现Ruffle集成
+            const swfHtml = `
+                <!-- 使用Ruffle Flash模拟器加载Flash动画 -->
+                <div id="ruffle-container" class="w-full h-full">
+                    <div class="text-center">
+                        <i class="fa fa-spinner fa-spin text-4xl text-blue-500 mb-3"></i>
+                        <p class="text-gray-500">Ruffle正在初始化...</p>
+                    </div>
+                </div>
+                
+                <!-- 如果Ruffle无法加载，显示提示信息 -->
+                <div id="ruffle-fallback" class="hidden text-center p-8">
+                    <i class="fa fa-exclamation-triangle text-yellow-500 text-4xl mb-3"></i>
+                    <h3 class="text-lg font-medium text-gray-700 mb-2">Ruffle初始化失败</h3>
+                    <p class="text-gray-500 mb-4">您的浏览器可能不支持WebAssembly或其他Ruffle所需的技术。</p>
+                    <div class="flex flex-col gap-3 mt-4">
+                        <a href="https://ruffle.rs/" target="_blank" rel="noopener noreferrer" class="inline-block bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
+                            了解更多关于Ruffle
+                        </a>
+                        <button id="fallback-embed" class="inline-block bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors">
+                            尝试传统Embed方式
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            flashContent.innerHTML = swfHtml;
+            
+            // 使用官方推荐的方式初始化Ruffle
+            try {
+                // 等待Ruffle加载完成
+                window.addEventListener('load', () => {
+                    initializeRuffle(swfPath);
+                });
+                
+                // 如果页面已经加载完成，立即初始化
+                if (document.readyState === 'complete') {
+                    initializeRuffle(swfPath);
+                }
+            } catch (error) {
+                console.error('Ruffle setup failed:', error);
+                showFallback();
+            }
+            
+            // 添加传统Embed方式的回退按钮事件
+            document.getElementById('fallback-embed').addEventListener('click', () => {
+                useEmbedFallback(swfPath);
+            });
+        }
+        
+        // 初始化Ruffle函数
+        function initializeRuffle(swfPath) {
+            try {
+                // 创建Ruffle播放器
+                const container = document.getElementById('ruffle-container');
+                
+                // 创建一个自定义的Flash对象标签
+                const flashObj = document.createElement('object');
+                flashObj.type = 'application/x-shockwave-flash';
+                flashObj.width = '100%';
+                flashObj.height = '400';
+                
+                // 创建data属性
+                const dataAttr = document.createAttribute('data');
+                dataAttr.value = swfPath;
+                flashObj.setAttributeNode(dataAttr);
+                
+                // 创建param标签
+                const movieParam = document.createElement('param');
+                movieParam.name = 'movie';
+                movieParam.value = swfPath;
+                
+                const qualityParam = document.createElement('param');
+                qualityParam.name = 'quality';
+                qualityParam.value = 'high';
+                
+                const wmodeParam = document.createElement('param');
+                wmodeParam.name = 'wmode';
+                wmodeParam.value = 'transparent';
+                
+                // 添加param标签到object
+                flashObj.appendChild(movieParam);
+                flashObj.appendChild(qualityParam);
+                flashObj.appendChild(wmodeParam);
+                
+                // 清空容器并添加object
+                container.innerHTML = '';
+                container.appendChild(flashObj);
+                
+                // 设置一个延时检测Ruffle是否成功替换了object标签
+                setTimeout(() => {
+                    const ruffleInstance = container.querySelector('[data-ruffle]');
+                    if (!ruffleInstance) {
+                        console.warn('Ruffle did not replace the object tag');
+                        showFallback();
+                    }
+                }, 3000);
+            } catch (error) {
+                console.error('Ruffle initialization failed:', error);
+                showFallback();
+            }
+        }
+        
+        // 显示回退内容
+        function showFallback() {
+            document.getElementById('ruffle-container').classList.add('hidden');
+            document.getElementById('ruffle-fallback').classList.remove('hidden');
+        }
+        
+        // 使用传统的embed标签作为最后的回退方案
+        function useEmbedFallback(swfPath) {
+            const container = document.getElementById('ruffle-container');
+            
+            const embedHtml = `
+                <embed 
+                    src="${swfPath}" 
+                    type="application/x-shockwave-flash" 
+                    width="100%" 
+                    height="400" 
+                    quality="high" 
+                    pluginspage="https://get.adobe.com/flashplayer/"
+                    wmode="transparent"
+                    class="rounded-lg"
+                >
+                <p class="text-center text-gray-500 mt-2">如果动画未显示，您可能需要安装Flash Player插件。</p>
+            `;
+            
+            container.innerHTML = embedHtml;
+            container.classList.remove('hidden');
+            document.getElementById('ruffle-fallback').classList.add('hidden');
+        }
+        
+        // 添加页面加载动画
+        document.addEventListener('DOMContentLoaded', () => {
+            const elements = document.querySelectorAll('.animate-fadeIn');
+            elements.forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>
